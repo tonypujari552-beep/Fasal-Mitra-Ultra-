@@ -1,0 +1,138 @@
+
+/* =========================================
+   FASAL MITRA ULTRA
+   WEATHER DASHBOARD STYLES
+========================================= */
+
+#weather-container {
+  width: 100%;
+  margin: 18px 0;
+  font-family: inherit;
+}
+
+.weather-card {
+  width: 100%;
+  padding: 22px;
+  background: linear-gradient(145deg, #f4faed, #e8f5df);
+  border: 1px solid #dcebd2;
+  border-radius: 22px;
+  color: #23452c;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.weather-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 10px 0 16px;
+}
+
+.weather-card h1 {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 12px 0 5px;
+  letter-spacing: -2px;
+}
+
+.weather-card > p {
+  color: #66816a;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.weather-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 26px;
+}
+
+.weather-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid #e0edda;
+  border-radius: 15px;
+  font-size: 13px;
+  color: #69806a;
+}
+
+.weather-stats strong {
+  color: #244b2e;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.forecast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 15px 0 25px;
+}
+
+.forecast-item {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e4eedf;
+  border-radius: 13px;
+  font-size: 13px;
+  color: #58705b;
+}
+
+.forecast-item strong {
+  color: #264b30;
+  font-size: 13px;
+}
+
+.forecast-item span:last-child {
+  color: #4383a0;
+  font-weight: 650;
+}
+
+.weather-advice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weather-advice p {
+  padding: 13px 15px;
+  margin: 0;
+  background: #ffffff;
+  border-left: 4px solid #79ad60;
+  border-radius: 10px;
+  color: #46634a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .weather-card {
+    padding: 16px;
+    border-radius: 17px;
+  }
+
+  .weather-card h1 {
+    font-size: 44px;
+  }
+
+  .weather-stats {
+    gap: 8px;
+  }
+
+  .weather-stats > div {
+    padding: 12px;
+  }
+
+  .forecast-item {
+    padding: 11px;
+    font-size: 12px;
+  }
+}
