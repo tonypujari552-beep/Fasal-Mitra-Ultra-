@@ -4,471 +4,644 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <meta name="theme-color" content="#f2f8ed">
-  <meta name="description" content="Fasal Mitra Ultra - Your multilingual AI farming assistant.">
+  <meta name="description" content="Fasal Mitra Ultra - Intelligent AI farming assistant">
 
   <title>Fasal Mitra Ultra | Smart Farming AI</title>
 
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" href="/assets/icon.png">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/weather.css">
+
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f8ef;
+      color: #24452c;
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: #fff;
+      border-bottom: 1px solid #e4ecdf;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 29px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font: 800 19px Outfit, sans-serif;
+    }
+
+    .brand small {
+      color: #819582;
+      font-size: 11px;
+    }
+
+    .language-select {
+      max-width: 145px;
+      padding: 10px;
+      border: 1px solid #dce8d5;
+      border-radius: 12px;
+      background: #f5f9f1;
+      color: #315b39;
+    }
+
+    .app-content {
+      width: min(100% - 28px, 850px);
+      margin: 22px auto 45px;
+    }
+
+    .welcome-card {
+      padding: 20px;
+      border: 1px solid #dcebd3;
+      border-radius: 20px;
+      background: linear-gradient(130deg, #e4f2da, #f5faef);
+    }
+
+    .welcome-card h2 {
+      margin: 0 0 8px;
+      font-family: Outfit, sans-serif;
+    }
+
+    .section-heading {
+      margin: 27px 0 14px;
+      font: 750 21px Outfit, sans-serif;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tool-card {
+      padding: 18px 8px;
+      background: white;
+      border: 1px solid #e1ebdc;
+      border-radius: 16px;
+      color: #315b39;
+    }
+
+    .tool-card span {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 27px;
+    }
+
+    .assistant-card {
+      overflow: hidden;
+      background: white;
+      border: 1px solid #e1ebdc;
+      border-radius: 20px;
+    }
+
+    .assistant-header {
+      padding: 17px;
+      border-bottom: 1px solid #edf1e9;
+    }
+
+    .assistant-header h2 {
+      margin: 0;
+      font: 700 19px Outfit, sans-serif;
+    }
+
+    .assistant-header p {
+      margin-bottom: 0;
+      color: #809080;
+      font-size: 12px;
+    }
+
+    #chatMessages {
+      max-height: 430px;
+      min-height: 210px;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .user-message,
+    .ai-message {
+      width: fit-content;
+      max-width: 88%;
+      margin: 10px 0;
+      padding: 12px 15px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .user-message {
+      margin-left: auto;
+      background: #e1f1d9;
+    }
+
+    .ai-message {
+      background: #f1f6ed;
+    }
+
+    #typing-indicator {
+      padding: 8px 15px;
+      color: #7b917c;
+      font-size: 13px;
+    }
+
+    .chat-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid #eaf0e6;
+    }
+
+    .chat-tools button {
+      min-width: 42px;
+      min-height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: #edf5e8;
+      color: #315b39;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #dfe9da;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .send-button {
+      background: #397c43 !important;
+      color: white !important;
+    }
+
+    .image-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 12px;
+    }
+
+    .image-actions button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 11px;
+      background: #edf5e8;
+      color: #315b39;
+    }
+
+    #imagePreview {
+      display: block;
+      max-width: 100%;
+      max-height: 220px;
+      margin: 10px 0;
+      border-radius: 12px;
+    }
+
+    .onboarding {
+      width: min(92%, 440px);
+      margin: 45px auto;
+      padding: 25px;
+      background: white;
+      border: 1px solid #e1ebdc;
+      border-radius: 22px;
+    }
+
+    .onboarding input[type="text"],
+    .onboarding select {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0 18px;
+      border: 1px solid #dce8d5;
+      border-radius: 11px;
+      background: #fafcf8;
+    }
+
+    .start-button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #397c43;
+      color: white;
+      font-weight: 700;
+    }
+
+    footer {
+      padding: 30px 10px;
+      text-align: center;
+      color: #829482;
+      font-size: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .app-content {
+        width: calc(100% - 20px);
+      }
+
+      .brand h1 {
+        font-size: 16px;
+      }
+
+      .language-select {
+        max-width: 125px;
+        font-size: 12px;
+      }
+
+      .tool-grid {
+        gap: 7px;
+      }
+
+      .tool-card {
+        padding: 14px 5px;
+        font-size: 12px;
+      }
+
+      .chat-tools {
+        gap: 5px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-  <!-- APP HEADER -->
-  <header class="app-header">
-    <a href="/" class="brand">
-      <div class="brand-icon">🌱</div>
-      <div>
-        <h1>Fasal Mitra</h1>
-        <span>ULTRA AI</span>
-      </div>
-    </a>
+  <!-- FIRST-TIME ONBOARDING -->
 
-    <div class="header-actions">
-      <button id="languageQuickBtn" class="icon-btn" aria-label="Change language">
-        🌐
-      </button>
+  <section id="onboarding-screen" class="onboarding">
 
-      <button id="profileBtn" class="profile-btn" aria-label="Open profile">
-        👤
-      </button>
+    <div style="text-align:center">
+      <div style="font-size:48px">🌱</div>
+      <h1>Fasal Mitra Ultra</h1>
+      <p>Your Intelligent Farming Companion</p>
     </div>
-  </header>
 
-  <!-- WELCOME -->
-  <main class="main-container">
+    <form id="onboarding-form">
 
-    <section class="welcome-section">
-      <div>
-        <span class="eyebrow">SMART FARMING INTELLIGENCE</span>
-        <h2 id="welcomeTitle">Grow smarter with AI.</h2>
-        <p id="welcomeSubtitle">
-          Your intelligent farming companion, available whenever you need it.
-        </p>
-      </div>
+      <label for="user-name">Your Name</label>
+      <input
+        id="user-name"
+        type="text"
+        maxlength="40"
+        placeholder="Enter your name"
+        required
+      >
 
-      <div class="welcome-illustration" aria-hidden="true">
-        🌾
-      </div>
-    </section>
+      <p>Who are you?</p>
 
-    <!-- WEATHER SUMMARY -->
-    <section class="weather-card" id="weatherCard">
-      <div class="weather-icon">🌤️</div>
+      <label>
+        <input type="radio" name="user-role" value="farmer" required>
+        👨‍🌾 Farmer
+      </label>
 
-      <div class="weather-info">
-        <h3 id="weatherLocation">Your location</h3>
-        <p id="weatherDescription">Weather information loading...</p>
-      </div>
+      <br><br>
 
-      <button id="refreshWeatherBtn" class="icon-btn" aria-label="Refresh weather">
-        ↻
+      <label>
+        <input type="radio" name="user-role" value="student">
+        🎓 Student
+      </label>
+
+      <br><br>
+
+      <label for="user-state">Your State</label>
+      <select id="user-state" required></select>
+
+      <label for="user-language">Preferred Language</label>
+      <select id="user-language"></select>
+
+      <button class="start-button" type="submit">
+        Get Started →
       </button>
-    </section>
 
-    <!-- MAIN AI ASSISTANT -->
-    <section class="assistant-section" id="assistantSection">
+    </form>
+  </section>
 
-      <div class="section-heading">
+  <!-- MAIN APPLICATION -->
+
+  <section id="main-app" hidden>
+
+    <header class="app-header">
+
+      <div class="brand">
+        <span class="brand-icon">🌱</span>
         <div>
-          <span class="eyebrow">YOUR AI FARMING EXPERT</span>
-          <h2>Fasal Mitra AI</h2>
+          <h1>Fasal Mitra Ultra</h1>
+          <small>Smart Farming Intelligence</small>
         </div>
-
-        <span class="online-indicator">
-          <span class="status-dot"></span>
-          Online
-        </span>
       </div>
 
-      <div class="assistant-card">
+      <select id="language-select" class="language-select">
+        <option value="auto">Auto Detect</option>
+        <option value="hinglish">Hinglish</option>
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="kn">Kannada</option>
+        <option value="te">Telugu</option>
+        <option value="ta">Tamil</option>
+        <option value="mr">Marathi</option>
+        <option value="bn">Bengali</option>
+        <option value="gu">Gujarati</option>
+        <option value="pa">Punjabi</option>
+        <option value="ml">Malayalam</option>
+        <option value="or">Odia</option>
+        <option value="ur">Urdu</option>
+        <option value="ja">Japanese</option>
+      </select>
 
-        <div class="assistant-intro">
-          <div class="ai-avatar">🌱</div>
+    </header>
 
-          <div>
-            <h3>Namaste! I'm Fasal Mitra.</h3>
-            <p id="assistantGreeting">
-              Ask me anything about your crops, insects, diseases or farming.
-            </p>
+    <main class="app-content">
+
+      <!-- WELCOME -->
+
+      <section class="welcome-card">
+        <h2 id="personal-welcome"></h2>
+        <p>Your smart farming assistant is ready.</p>
+      </section>
+
+      <!-- WEATHER -->
+
+      <section>
+        <h2 class="section-heading">🌤 Weather Updates</h2>
+
+        <div id="weather-container">
+          Loading weather...
+        </div>
+      </section>
+
+      <!-- FARMING CATEGORIES -->
+
+      <section>
+        <h2 class="section-heading">🌾 Farming Tools</h2>
+
+        <div class="tool-grid">
+
+          <button id="insects-button" class="tool-card" type="button">
+            <span>🐛</span>
+            <strong>Insects</strong>
+          </button>
+
+          <button id="diseases-button" class="tool-card" type="button">
+            <span>🍃</span>
+            <strong>Crop Diseases</strong>
+          </button>
+
+          <button id="crops-button" class="tool-card" type="button">
+            <span>🌱</span>
+            <strong>Crops</strong>
+          </button>
+
+        </div>
+      </section>
+
+      <!-- AI ASSISTANT -->
+
+      <section>
+        <h2 class="section-heading">🤖 AI Assistant</h2>
+
+        <div class="assistant-card">
+
+          <div class="assistant-header">
+            <h2 data-i18n="assistant">AI Farming Assistant</h2>
+            <p>Ask questions or upload crop images.</p>
           </div>
-        </div>
 
-        <!-- QUICK SUGGESTIONS -->
-        <div class="quick-prompts" id="quickPrompts">
-          <button class="prompt-chip" data-prompt="How can I improve crop growth?">
-            🌱 Crop growth
-          </button>
+          <!-- Keep both IDs for existing chat and camera modules -->
 
-          <button class="prompt-chip" data-prompt="Help me identify a crop disease.">
-            🔬 Crop disease
-          </button>
+          <div id="chatMessages">
+            <div id="chat-messages"></div>
+          </div>
 
-          <button class="prompt-chip" data-prompt="How can I control common crop insects?">
-            🐛 Insects
-          </button>
+          <div id="typing-indicator" hidden>
+            Thinking...
+          </div>
 
-          <button class="prompt-chip" data-prompt="Give me farming advice based on weather.">
-            🌦️ Weather advice
-          </button>
-        </div>
+          <!-- IMAGE PREVIEW -->
 
-        <!-- CHAT MESSAGES -->
-        <div
-          id="chatMessages"
-          class="chat-messages"
-          aria-live="polite"
-          aria-label="AI conversation"
-        >
-        </div>
+          <div id="imagePreviewContainer" hidden style="padding:12px">
 
-        <!-- IMAGE PREVIEW -->
-        <div id="imagePreviewContainer" class="image-preview-container" hidden>
-          <img id="imagePreview" alt="Selected crop image">
+            <img
+              id="imagePreview"
+              alt="Selected crop image preview"
+            >
 
-          <button
-            id="removeImageBtn"
-            type="button"
-            aria-label="Remove selected image"
-          >
-            ✕
-          </button>
-        </div>
+            <input
+              id="imagePrompt"
+              type="text"
+              placeholder="What should I check in this image?"
+            >
 
-        <!-- CHAT INPUT -->
-        <form id="chatForm" class="chat-form">
-
-          <div class="input-toolbar">
-
-            <div class="attachment-wrapper">
-
-              <button
-                type="button"
-                id="attachmentBtn"
-                class="icon-btn attachment-btn"
-                aria-label="Add attachment"
-              >
-                +
+            <div class="image-actions">
+              <button id="analyzeImage" type="button">
+                Analyze Image
               </button>
 
-              <div id="attachmentMenu" class="attachment-menu" hidden>
+              <button id="removeImage" type="button">
+                Remove Image
+              </button>
+            </div>
 
-                <button type="button" id="cameraBtn">
-                  📷 Take a photo
-                </button>
+          </div>
 
-                <button type="button" id="galleryBtn">
-                  🖼️ Choose from gallery
-                </button>
+          <!-- CAMERA AND GALLERY -->
 
-              </div>
+          <input
+            id="cameraInput"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+          >
+
+          <input
+            id="galleryInput"
+            type="file"
+            accept="image/*"
+            hidden
+          >
+
+          <div class="image-actions">
+
+            <button id="cameraButton" type="button">
+              📷 Camera
+            </button>
+
+            <button id="galleryButton" type="button">
+              🖼 Gallery
+            </button>
+
+          </div>
+
+          <!-- CHAT INPUT -->
+
+          <form id="chat-form">
+
+            <div class="chat-tools">
+
+              <button
+                id="voice-button"
+                type="button"
+                aria-label="Voice input"
+              >
+                🎙️
+              </button>
 
               <input
-                type="file"
-                id="cameraInput"
-                accept="image/jpeg,image/png,image/webp"
-                capture="environment"
-                hidden
+                id="user-input"
+                class="chat-input"
+                type="text"
+                placeholder="Ask anything about farming..."
+                autocomplete="off"
               >
 
-              <input
-                type="file"
-                id="galleryInput"
-                accept="image/jpeg,image/png,image/webp"
-                hidden
+              <button
+                id="speaker-button"
+                type="button"
+                aria-label="Read answer aloud"
               >
+                🔊
+              </button>
+
+              <button
+                id="send-button"
+                class="send-button"
+                type="submit"
+              >
+                ➤
+              </button>
 
             </div>
 
-            <textarea
-              id="messageInput"
-              placeholder="Ask anything about farming..."
-              rows="1"
-              maxlength="10000"
-              aria-label="Write your farming question"
-            ></textarea>
+          </form>
 
-            <button
-              type="button"
-              id="voiceBtn"
-              class="icon-btn"
-              aria-label="Voice input"
-            >
-              🎙️
+          <div class="image-actions">
+
+            <button id="stopSpeaking" type="button">
+              Stop Audio
             </button>
 
-            <button
-              type="submit"
-              id="sendBtn"
-              class="send-btn"
-              aria-label="Send message"
-            >
-              ➤
+            <button id="clear-chat" type="button">
+              Clear Chat
             </button>
 
           </div>
 
-          <div class="input-footer">
-            <span id="selectedLanguageLabel">🌐 English</span>
-            <span>AI can make mistakes. Verify important advice.</span>
-          </div>
-
-        </form>
-
-      </div>
-    </section>
-
-    <!-- FARMING TOOLS -->
-    <section class="tools-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">FARMING INTELLIGENCE</span>
-          <h2>Explore farming tools</h2>
         </div>
-      </div>
+      </section>
 
-      <div class="tools-grid">
+      <footer>
+        Fasal Mitra Ultra © 2026
+        <br>
+        Smart Farming. Better Decisions. 🌱
+      </footer>
 
-        <button class="tool-card" data-section="insects">
-          <div class="tool-icon">🐛</div>
-          <h3>Insects</h3>
-          <p>Identify common crop pests and learn management methods.</p>
-          <span>Explore →</span>
-        </button>
+    </main>
+  </section>
 
-        <button class="tool-card" data-section="diseases">
-          <div class="tool-icon">🔬</div>
-          <h3>Crop Diseases</h3>
-          <p>Explore plant diseases, symptoms and possible treatments.</p>
-          <span>Explore →</span>
-        </button>
+  <!-- SINGLE CONTROL INITIALIZER -->
 
-        <button class="tool-card" data-section="crops">
-          <div class="tool-icon">🌾</div>
-          <h3>Crop Care</h3>
-          <p>Guidance for cultivation, irrigation and harvesting.</p>
-          <span>Explore →</span>
-        </button>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
 
-      </div>
-    </section>
+      $("cameraButton").addEventListener("click", () => {
+        $("cameraInput").click();
+      });
 
-    <!-- INSECT PAGE -->
-    <section id="insectsSection" class="content-section" hidden>
+      $("galleryButton").addEventListener("click", () => {
+        $("galleryInput").click();
+      });
 
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">PEST INTELLIGENCE</span>
-          <h2>Insect identification</h2>
-        </div>
+      $("voice-button").addEventListener("click", () => {
+        const voice = window.FasalVoice;
 
-        <button class="backBtn" data-back>← Back</button>
-      </div>
+        if (!voice) return;
 
-      <p>Explore common agricultural insects and their management.</p>
+        if (voice.isListening()) {
+          voice.stop();
+          return;
+        }
 
-      <div id="insectGrid" class="knowledge-grid"></div>
+        voice.start(
+          text => {
+            window.FasalChat?.ask(text);
+          },
+          error => console.error("Voice error:", error)
+        );
+      });
 
-    </section>
+      $("speaker-button").addEventListener("click", () => {
+        const answers = document.querySelectorAll(".ai-message");
+        const last = answers[answers.length - 1];
 
-    <!-- DISEASE PAGE -->
-    <section id="diseasesSection" class="content-section" hidden>
+        if (last) {
+          window.FasalVoice?.speak(last.innerText);
+        }
+      });
 
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">PLANT HEALTH</span>
-          <h2>Crop diseases</h2>
-        </div>
+      $("stopSpeaking").addEventListener("click", () => {
+        window.FasalVoice?.stopSpeaking();
+      });
 
-        <button class="backBtn" data-back>← Back</button>
-      </div>
+      window.addEventListener("fasal-profile-ready", event => {
+        const profile = event.detail;
 
-      <p>Learn about visible symptoms and possible crop diseases.</p>
+        if ($("language-select") && profile?.language) {
+          $("language-select").value = profile.language;
+        }
 
-      <div id="diseaseGrid" class="knowledge-grid"></div>
+        window.FasalWeather?.loadLocal();
+      });
 
-    </section>
+    })();
+  </script>
 
-    <!-- CROP CARE PAGE -->
-    <section id="cropsSection" class="content-section" hidden>
+  <!-- MODULES: LOAD ONCE, IN THIS ORDER -->
 
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">CROP MANAGEMENT</span>
-          <h2>Crop care centre</h2>
-        </div>
-
-        <button class="backBtn" data-back>← Back</button>
-      </div>
-
-      <div class="crop-search">
-        <input
-          type="search"
-          id="cropSearch"
-          placeholder="Search crops..."
-          aria-label="Search crops"
-        >
-      </div>
-
-      <div id="cropGrid" class="knowledge-grid"></div>
-
-    </section>
-
-    <!-- DETAIL MODAL -->
-    <div id="detailModal" class="modal" hidden>
-      <div class="modal-content">
-
-        <button id="closeDetailBtn" class="modal-close" aria-label="Close">
-          ✕
-        </button>
-
-        <div id="detailContent"></div>
-
-      </div>
-    </div>
-
-  </main>
-
-  <!-- BOTTOM NAVIGATION -->
-  <nav class="bottom-nav" aria-label="Main navigation">
-
-    <button class="nav-item active" data-nav="home">
-      <span>⌂</span>
-      <small>Home</small>
-    </button>
-
-    <button class="nav-item" data-nav="assistant">
-      <span>✦</span>
-      <small>AI Assistant</small>
-    </button>
-
-    <button class="nav-item" data-nav="insects">
-      <span>🐛</span>
-      <small>Insects</small>
-    </button>
-
-    <button class="nav-item" data-nav="diseases">
-      <span>🌿</span>
-      <small>Diseases</small>
-    </button>
-
-    <button class="nav-item" data-nav="crops">
-      <span>🌾</span>
-      <small>Crop Care</small>
-    </button>
-
-  </nav>
-
-  <!-- ONBOARDING -->
-  <div id="onboardingModal" class="onboarding-modal" hidden>
-
-    <div class="onboarding-card">
-
-      <div class="onboarding-logo">🌱</div>
-
-      <span class="eyebrow">WELCOME TO FASAL MITRA ULTRA</span>
-
-      <h2>Let's get to know you.</h2>
-
-      <p>
-        Set up your profile for a more relevant farming experience.
-      </p>
-
-      <form id="onboardingForm">
-
-        <label for="userName">Your name</label>
-
-        <input
-          type="text"
-          id="userName"
-          placeholder="Enter your name"
-          maxlength="50"
-          required
-        >
-
-        <label for="userRole">I am a</label>
-
-        <select id="userRole" required>
-          <option value="">Select your role</option>
-          <option value="farmer">Farmer</option>
-          <option value="student">Student</option>
-        </select>
-
-        <label for="userState">Your state / region</label>
-
-        <select id="userState" required>
-          <option value="">Select your state</option>
-          <option>Andhra Pradesh</option>
-          <option>Arunachal Pradesh</option>
-          <option>Assam</option>
-          <option>Bihar</option>
-          <option>Chhattisgarh</option>
-          <option>Goa</option>
-          <option>Gujarat</option>
-          <option>Haryana</option>
-          <option>Himachal Pradesh</option>
-          <option>Jharkhand</option>
-          <option>Karnataka</option>
-          <option>Kerala</option>
-          <option>Madhya Pradesh</option>
-          <option>Maharashtra</option>
-          <option>Manipur</option>
-          <option>Meghalaya</option>
-          <option>Mizoram</option>
-          <option>Nagaland</option>
-          <option>Odisha</option>
-          <option>Punjab</option>
-          <option>Rajasthan</option>
-          <option>Sikkim</option>
-          <option>Tamil Nadu</option>
-          <option>Telangana</option>
-          <option>Tripura</option>
-          <option>Uttar Pradesh</option>
-          <option>Uttarakhand</option>
-          <option>West Bengal</option>
-          <option>Delhi</option>
-          <option>Other</option>
-        </select>
-
-        <label for="userLanguage">Preferred language</label>
-
-        <select id="userLanguage" required>
-          <option value="English">English</option>
-          <option value="Hindi">हिन्दी</option>
-          <option value="Kannada">ಕನ್ನಡ</option>
-          <option value="Telugu">తెలుగు</option>
-          <option value="Tamil">தமிழ்</option>
-          <option value="Marathi">मराठी</option>
-          <option value="Bengali">বাংলা</option>
-          <option value="Gujarati">ગુજરાતી</option>
-          <option value="Punjabi">ਪੰਜਾਬੀ</option>
-          <option value="Malayalam">മലയാളം</option>
-          <option value="Odia">ଓଡ଼ିଆ</option>
-          <option value="Urdu">اردو</option>
-          <option value="Japanese">日本語</option>
-        </select>
-
-        <button type="submit" class="primary-btn">
-          Start Farming Smarter →
-        </button>
-
-      </form>
-
-    </div>
-
-  </div>
-
-  <script type="module" src="/js/app.js"></script>
+  <script src="/js/language.js" defer></script>
+  <script src="/js/onboarding.js" defer></script>
+  <script src="/js/weather.js" defer></script>
+  <script src="/js/voice.js" defer></script>
+  <script src="/js/camera.js" defer></script>
+  <script src="/js/chat.js" defer></script>
 
 </body>
 </html>
