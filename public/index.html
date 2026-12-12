@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#f2f8ed">
   <meta name="description" content="Fasal Mitra Ultra - Intelligent AI farming assistant">
 
@@ -11,6 +12,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/style.css">
@@ -236,6 +238,13 @@
       border-radius: 12px;
     }
 
+    #imagePrompt {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dfe9da;
+      border-radius: 11px;
+    }
+
     .onboarding {
       width: min(92%, 440px);
       margin: 45px auto;
@@ -304,7 +313,7 @@
 
 <body>
 
-  <!-- FIRST-TIME ONBOARDING -->
+  <!-- ONBOARDING -->
 
   <section id="onboarding-screen" class="onboarding">
 
@@ -345,7 +354,7 @@
       <select id="user-state" required></select>
 
       <label for="user-language">Preferred Language</label>
-      <select id="user-language"></select>
+      <select id="user-language" required></select>
 
       <button class="start-button" type="submit">
         Get Started →
@@ -354,7 +363,7 @@
     </form>
   </section>
 
-  <!-- MAIN APPLICATION -->
+  <!-- MAIN APP -->
 
   <section id="main-app" hidden>
 
@@ -390,8 +399,6 @@
 
     <main class="app-content">
 
-      <!-- WELCOME -->
-
       <section class="welcome-card">
         <h2 id="personal-welcome"></h2>
         <p>Your smart farming assistant is ready.</p>
@@ -401,13 +408,10 @@
 
       <section>
         <h2 class="section-heading">🌤 Weather Updates</h2>
-
-        <div id="weather-container">
-          Loading weather...
-        </div>
+        <div id="weather-container">Loading weather...</div>
       </section>
 
-      <!-- FARMING CATEGORIES -->
+      <!-- FARMING TOOLS -->
 
       <section>
         <h2 class="section-heading">🌾 Farming Tools</h2>
@@ -440,11 +444,9 @@
         <div class="assistant-card">
 
           <div class="assistant-header">
-            <h2 data-i18n="assistant">AI Farming Assistant</h2>
+            <h2>AI Farming Assistant</h2>
             <p>Ask questions or upload crop images.</p>
           </div>
-
-          <!-- Keep both IDs for existing chat and camera modules -->
 
           <div id="chatMessages">
             <div id="chat-messages"></div>
@@ -470,6 +472,7 @@
             >
 
             <div class="image-actions">
+
               <button id="analyzeImage" type="button">
                 Analyze Image
               </button>
@@ -477,11 +480,11 @@
               <button id="removeImage" type="button">
                 Remove Image
               </button>
-            </div>
 
+            </div>
           </div>
 
-          <!-- CAMERA AND GALLERY -->
+          <!-- CAMERA -->
 
           <input
             id="cameraInput"
@@ -490,6 +493,8 @@
             capture="environment"
             hidden
           >
+
+          <!-- GALLERY -->
 
           <input
             id="galleryInput"
@@ -510,22 +515,23 @@
 
           </div>
 
-          <!-- CHAT INPUT -->
+          <!-- CHAT -->
 
-          <form id="chat-form">
+          <form id="chatForm">
 
             <div class="chat-tools">
 
               <button
-                id="voice-button"
+                id="voiceButton"
                 type="button"
-                aria-label="Voice input"
+                aria-label="Start voice input"
+                aria-pressed="false"
               >
                 🎙️
               </button>
 
               <input
-                id="user-input"
+                id="messageInput"
                 class="chat-input"
                 type="text"
                 placeholder="Ask anything about farming..."
@@ -533,9 +539,10 @@
               >
 
               <button
-                id="speaker-button"
+                id="speakerButton"
                 type="button"
-                aria-label="Read answer aloud"
+                aria-label="Stop speaking"
+                aria-pressed="false"
               >
                 🔊
               </button>
@@ -576,7 +583,7 @@
     </main>
   </section>
 
-  <!-- SINGLE CONTROL INITIALIZER -->
+  <!-- CAMERA AND VOICE CONTROL -->
 
   <script>
     (() => {
@@ -590,30 +597,12 @@
         $("galleryInput").click();
       });
 
-      $("voice-button").addEventListener("click", () => {
-        const voice = window.FasalVoice;
+      $("speakerButton").addEventListener("click", () => {
+        const messages = document.querySelectorAll(".ai-message");
+        const last = messages[messages.length - 1];
 
-        if (!voice) return;
-
-        if (voice.isListening()) {
-          voice.stop();
-          return;
-        }
-
-        voice.start(
-          text => {
-            window.FasalChat?.ask(text);
-          },
-          error => console.error("Voice error:", error)
-        );
-      });
-
-      $("speaker-button").addEventListener("click", () => {
-        const answers = document.querySelectorAll(".ai-message");
-        const last = answers[answers.length - 1];
-
-        if (last) {
-          window.FasalVoice?.speak(last.innerText);
+        if (last && window.FasalVoice) {
+          window.FasalVoice.speak(last.innerText);
         }
       });
 
@@ -624,17 +613,21 @@
       window.addEventListener("fasal-profile-ready", event => {
         const profile = event.detail;
 
-        if ($("language-select") && profile?.language) {
-          $("language-select").value = profile.language;
+        if (profile?.language) {
+          const selector = $("language-select");
+          const option = Array.from(selector.options)
+            .find(item => item.value === profile.language);
+
+          if (option) selector.value = profile.language;
         }
 
-        window.FasalWeather?.loadLocal();
+        window.FasalWeather?.loadLocal?.();
       });
 
     })();
   </script>
 
-  <!-- MODULES: LOAD ONCE, IN THIS ORDER -->
+  <!-- JAVASCRIPT MODULES -->
 
   <script src="/js/language.js" defer></script>
   <script src="/js/onboarding.js" defer></script>
