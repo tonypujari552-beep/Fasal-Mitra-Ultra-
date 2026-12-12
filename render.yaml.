@@ -1,0 +1,25 @@
+
+services:
+  - type: web
+    name: fasal-mitra-ultra
+    runtime: node
+    plan: free
+    region: singapore
+
+    buildCommand: npm ci
+    startCommand: npm start
+
+    healthCheckPath: /api/health
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      - key: GEMINI_API_KEY
+        sync: false
+
+      - key: GEMINI_MODEL
+        sync: false
+
+      - key: DATABASE_URL
+        sync: false
