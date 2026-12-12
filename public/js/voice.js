@@ -3,7 +3,7 @@
 
 /* =========================================
    FASAL MITRA ULTRA
-   VOICE ENGINE
+   MULTILINGUAL VOICE ENGINE
 ========================================= */
 
 (() => {
@@ -13,16 +13,13 @@
     micButton: $("voiceButton"),
     speakerButton: $("speakerButton"),
     stopButton: $("stopSpeaking"),
-    messageInput: $("messageInput")
+    messageInput: $("messageInput"),
+    chatForm: $("chatForm")
   };
 
   const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
-
-  let recognition = null;
-  let isListening = false;
-  let isSpeaking = false;
 
   const languageCodes = {
     English: "en-IN",
@@ -40,6 +37,12 @@
     Japanese: "ja-JP"
   };
 
+  let recognition = null;
+  let isListening = false;
+  let isSpeaking = false;
+  let finalTranscript = "";
+  let speechGeneration = 0;
+
   /* =========================================
      LANGUAGE
   ========================================= */
@@ -52,7 +55,7 @@
   }
 
   /* =========================================
-     BUTTON STATE
+     BUTTON STATES
   ========================================= */
 
   function updateMicButton() {
@@ -64,9 +67,124 @@
     );
 
     elements.micButton.setAttribute(
+      "aria-pressed",
+      String(isListening)
+    );
+
+    elements.micButton.setAttribute(
       "aria-label",
       isListening ? "Stop listening" : "Start voice input"
     );
+  }
+
+  function updateSpeakerButton() {
+    if (!elements.speakerButton) return;
+
+    elements.speakerButton.classList.toggle(
+      "speaking",
+      isSpeaking
+    );
+
+    elements.speakerButton.setAttribute(
+      "aria-pressed",
+      String(isSpeaking)
+    );
+  }
+
+  /* =========================================
+     VOICE SELECTION
+  ========================================= */
+
+  function getAvailableVoice(language) {
+    if (!("speechSynthesis" in window)) return null;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const prefix = language.split("-")[0].toLowerCase();
+
+    return (
+      voices.find(
+        voice => voice.lang.toLowerCase() === language.toLowerCase()
+      ) ||
+      voices.find(
+        voice => voice.lang.toLowerCase().startsWith(prefix)
+      ) ||
+      null
+    );
+  }
+
+  /* =========================================
+     STOP SPEECH
+  ========================================= */
+
+  function stopSpeaking() {
+    speechGeneration++;
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    isSpeaking = false;
+    updateSpeakerButton();
+  }
+
+  /* =========================================
+     TEXT TO SPEECH
+  ========================================= */
+
+  function speak(text) {
+    if (!("speechSynthesis" in window)) {
+      console.warn("Text-to-speech is unavailable.");
+      return;
+    }
+
+    const message = String(text || "").trim();
+
+    if (!message) return;
+
+    stopSpeaking();
+
+    const generation = speechGeneration;
+
+    const utterance = new SpeechSynthesisUtterance(message);
+
+    const language = getLanguage();
+
+    utterance.lang = language;
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    const voice = getAvailableVoice(language);
+
+    if (voice) {
+      utterance.voice = voice;
+    }
+
+    utterance.onstart = () => {
+      if (generation !== speechGeneration) return;
+
+      isSpeaking = true;
+      updateSpeakerButton();
+    };
+
+    utterance.onend = () => {
+      if (generation !== speechGeneration) return;
+
+      isSpeaking = false;
+      updateSpeakerButton();
+    };
+
+    utterance.onerror = (event) => {
+      if (generation !== speechGeneration) return;
+
+      console.warn("Speech error:", event.error);
+
+      isSpeaking = false;
+      updateSpeakerButton();
+    };
+
+    window.speechSynthesis.speak(utterance);
   }
 
   /* =========================================
@@ -76,7 +194,7 @@
   function createRecognition() {
     if (!SpeechRecognition) {
       alert(
-        "Voice recognition is not supported in this browser."
+        "Voice recognition is not supported. Try a compatible browser."
       );
       return null;
     }
@@ -90,12 +208,12 @@
 
     instance.onstart = () => {
       isListening = true;
+      finalTranscript = "";
       updateMicButton();
     };
 
     instance.onresult = (event) => {
-      let finalText = "";
-      let interimText = "";
+      let interimTranscript = "";
 
       for (
         let i = event.resultIndex;
@@ -106,42 +224,61 @@
           event.results[i][0].transcript;
 
         if (event.results[i].isFinal) {
-          finalText += transcript;
+          finalTranscript += transcript + " ";
         } else {
-          interimText += transcript;
+          interimTranscript += transcript;
         }
       }
 
       if (elements.messageInput) {
         elements.messageInput.value =
-          finalText || interimText;
-      }
-
-      if (finalText.trim()) {
-        elements.messageInput.value = finalText.trim();
-
-        const form = $("chatForm");
-
-        if (form) {
-          form.requestSubmit();
-        }
+          (finalTranscript + interimTranscript).trim();
       }
     };
 
     instance.onerror = (event) => {
-      console.error("Voice recognition:", event.error);
+      console.error("Microphone error:", event.error);
 
-      if (
-        event.error !== "no-speech" &&
-        event.error !== "aborted"
-      ) {
-        console.warn("Voice input could not be completed.");
+      const messages = {
+        "not-allowed": "Please allow microphone permission.",
+        "service-not-allowed": "Microphone service is blocked.",
+        "audio-capture": "No microphone was detected.",
+        "network": "Voice recognition network error.",
+        "no-speech": "No speech detected. Try again."
+      };
+
+      const message = messages[event.error];
+
+      if (message) {
+        console.warn(message);
       }
     };
 
     instance.onend = () => {
       isListening = false;
       updateMicButton();
+
+      const text = finalTranscript.trim();
+
+      if (text && elements.messageInput) {
+        elements.messageInput.value = text;
+
+        if (elements.chatForm) {
+          if (typeof elements.chatForm.requestSubmit === "function") {
+            elements.chatForm.requestSubmit();
+          } else {
+            elements.chatForm.dispatchEvent(
+              new Event("submit", {
+                bubbles: true,
+                cancelable: true
+              })
+            );
+          }
+        }
+      }
+
+      finalTranscript = "";
+      recognition = null;
     };
 
     return instance;
@@ -157,7 +294,7 @@
       return;
     }
 
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
 
     recognition = createRecognition();
 
@@ -166,81 +303,15 @@
     try {
       recognition.start();
     } catch (error) {
-      console.error("Microphone error:", error);
+      console.error("Recognition start error:", error);
+      recognition = null;
+      isListening = false;
+      updateMicButton();
     }
   }
 
   /* =========================================
-     TEXT TO SPEECH
-  ========================================= */
-
-  function speak(text) {
-    if (!("speechSynthesis" in window)) {
-      console.warn("Text-to-speech not supported.");
-      return;
-    }
-
-    const message = String(text || "").trim();
-
-    if (!message) return;
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(
-      message
-    );
-
-    utterance.lang = getLanguage();
-    utterance.rate = 1;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-
-    utterance.onstart = () => {
-      isSpeaking = true;
-      updateSpeakerButton();
-    };
-
-    utterance.onend = () => {
-      isSpeaking = false;
-      updateSpeakerButton();
-    };
-
-    utterance.onerror = () => {
-      isSpeaking = false;
-      updateSpeakerButton();
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  /* =========================================
-     STOP SPEAKING
-  ========================================= */
-
-  function stopSpeaking() {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-
-    isSpeaking = false;
-    updateSpeakerButton();
-  }
-
-  /* =========================================
-     SPEAKER BUTTON
-  ========================================= */
-
-  function updateSpeakerButton() {
-    if (!elements.speakerButton) return;
-
-    elements.speakerButton.classList.toggle(
-      "speaking",
-      isSpeaking
-    );
-  }
-
-  /* =========================================
-     ASSISTANT MESSAGE LISTENER
+     ASSISTANT RESPONSE
   ========================================= */
 
   document.addEventListener(
@@ -278,7 +349,7 @@
   );
 
   /* =========================================
-     PROFILE LANGUAGE UPDATE
+     PROFILE LANGUAGE CHANGE
   ========================================= */
 
   document.addEventListener(
@@ -286,6 +357,10 @@
     () => {
       if (recognition && !isListening) {
         recognition.lang = getLanguage();
+      }
+
+      if (isSpeaking) {
+        stopSpeaking();
       }
     }
   );
@@ -305,9 +380,15 @@
 
     get isSpeaking() {
       return isSpeaking;
+    },
+
+    get supported() {
+      return Boolean(SpeechRecognition);
     }
   });
 
-  console.log("Fasal Mitra Ultra Voice initialized.");
+  console.log(
+    "Fasal Mitra Ultra Voice Engine initialized."
+  );
 
 })();
